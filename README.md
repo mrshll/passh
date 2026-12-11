@@ -90,6 +90,17 @@ process's argv:
 passh run --env-file=<(echo 'MY_TOKEN=op://Vault/item/field') -- some-command
 ```
 
+To verify the token resolved, replace `some-command` with
+`sh -c 'echo "${#MY_TOKEN}"'` to print only its length. Agents should use
+`passh run` or `passh inject -o FILE`. Both `passh read` and `op item get`
+can put secret values in the transcript.
+
+On a remote host, `cannot connect to 1Password app` is expected with bare
+`op`. Use `passh`, and run `passh doctor` to check the link. On
+`You are not currently signed in`, ask the person to run `eval $(op signin)`
+in their shell. Agents must never supply the password or substitute a
+service-account token.
+
 ### Env files
 
 The env file is parsed *before* anything is resolved, and resolved secrets are
