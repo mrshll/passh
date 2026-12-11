@@ -256,12 +256,20 @@ USAGE = """passh — the 1Password CLI, run where the biometrics are.
   passh doctor                          check the link to the Mac
   passh <any other op subcommand>       forwarded verbatim
 
-Prefer `passh run` over `passh read`: it keeps secret values out of your
-terminal, your shell history, and any agent's conversation context.
+Agents: use run to pass secrets to a command, or inject -o FILE to write
+a template. Both passh read and op item get can put secrets in the transcript.
 
-If the tunnel is down (mobile SSH client, laptop asleep, tmux session
-outliving its SSH session), passh falls back to op on this machine, which
-asks for your 1Password password instead of Touch ID.
+  passh run --env-file=<(echo 'MY_TOKEN=op://Vault/item/field') -- some-command
+
+Add --account NAME before -- to select another 1Password account. To verify
+the token resolved, replace some-command with: sh -c 'echo "${#MY_TOKEN}"'
+This prints only its length.
+
+On a remote host, "cannot connect to 1Password app" is expected with bare op.
+Use passh. If the tunnel is down, passh falls back to op on this machine.
+On "You are not currently signed in", ask the person to run eval $(op signin)
+in their shell. Agents must never supply the password or substitute a
+service-account token.
 
 Env: PASSH_PORT, PASSH_OP, PASSH_TOKEN_FILE,
      PASSH_MODE=local|remote, PASSH_NO_FALLBACK=1
